@@ -21,4 +21,5 @@ The plugin aims to bridge the gap between raw Markdown table editing and the eas
 - **[[Table-Display]]**: How tables are detected, rendered, and optimized.
 - **[[Nested-Editor-Architecture]]**: Deep dive into the "Nested Editor" pattern used for in-cell editing.
 - **[[Interaction-and-Navigation]]**: Keyboard shortcuts, selection logic, and navigation behavior.
+- **[[Structural-Commands]]**: Row/column operations, command flow, and Markdown serialization.
 - **[[Services-and-Parsing]]**: Markdown rendering, parsing logic, and context injection.
