@@ -40,7 +40,7 @@ The plugin uses a `StateField` in `documentDefinitions.ts` to scan the **entire 
 
 1.  **Reference Definitions**: `[id]: http://url`
 
-### injection
+### Injection
 
 When a cell is rendered, this global definition map is "injected" or appended to the cell's markdown payload. This allows the Markdown renderer to resolve the references correctly, even though the cell is being rendered in isolation.
 
