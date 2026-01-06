@@ -21,9 +21,9 @@ Tables are rendered as widgets. Editing is handled by overlaying a nested editor
 
 Rendering large tables can be expensive, so the plugin employs several optimization strategies:
 
-### 1. Differential Rebuilds
+### 1. Selective Rebuilding
 
-- **Structural Edits**: Adding/deleting rows or columns triggers `rebuildSingleTable()`, which only re-renders the affected table widget.
+- **Structural Edits**: Adding/deleting rows or columns triggers `rebuildSingleTable()`, which re-renders the affected table widget. The rebuild is a **full table rebuild**—no row or column-level DOM diffing is performed. The entire table HTML is regenerated and replaced.
 - **In-Cell Edits**: These **do not** trigger a widget rebuild. Instead, decorations are mapped to preserve the existing nested editor DOM.
 - **Sync Transactions**: Updates coming from the nested editor (syncing content to the main doc) explicitly skip rebuilds.
 
@@ -82,3 +82,20 @@ Content within cells is rendered as HTML using Joplin's `renderMarkup` service.
 - **Async Rendering**: Rendering is asynchronous to avoid blocking the main thread.
 - **Caching**: Rendered HTML is cached with a FIFO eviction policy (500 entries).
 - **Sanitization**: `DOMPurify` is used to sanitize output.
+
+## Structural Change Serialization
+
+When structural commands modify the table (insert/delete row, insert/delete column, move row, swap columns, alignment changes), the changes are serialized back to Markdown.
+
+### Process
+
+1.  **Parse**: The current table Markdown is parsed into a `TableData` structure (headers, alignments, rows).
+2.  **Mutate**: Pure functions in `markdownTableManipulation.ts` transform the `TableData` (e.g., `insertRow()`, `deleteColumn()`, `swapRows()`).
+3.  **Serialize**: `serializeTable()` converts the modified `TableData` back to a Markdown string with minimal formatting (one space padding around cell content).
+4.  **Dispatch**: The new Markdown replaces the original table range in the main editor document.
+
+### Design Notes
+
+- **Normalization**: Before mutation, `normalizeTableColumns()` pads ragged tables to consistent column counts.
+- **Minimal Formatting**: The serializer does not attempt pretty-printing or column width alignment—it produces compact, syntactically correct Markdown.
+- **Alignment Preservation**: Column alignments (`:---`, `---:`, `:---:`) are preserved through the round-trip.
