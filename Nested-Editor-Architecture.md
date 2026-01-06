@@ -47,6 +47,28 @@ Keeping two editors in sync is the most complex part of the system.
     - **If present**: It ignores it (this change came from the nested editor).
     - **If absent**: It assumes this is an external change (e.g., authoritative sync, other plugin) and calls `applyMainTransactionsToNestedEditor` to push the change _down_ to the nested editor.
 
+### Selection Sync
+
+Since Joplin's toolbar icons and native formatting shortcuts (`Ctrl+B`, `Ctrl+I`, etc.) read from the **main editor's selection**, the nested editor must mirror its selection upward.
+
+1.  `forwardSelectionToMain` listener watches nested editor selection changes.
+2.  It dispatches a matching selection to the main editor (with `syncAnnotation` + `addToHistory: false`).
+3.  The main editor's `nestedEditorLifecyclePlugin` can also push selection changes _down_ (e.g., after a Joplin-native command modifies the selection).
+
+This bidirectional sync ensures:
+
+- **Toolbar buttons** apply formatting to the correct text range.
+- **Context menus** see the correct cursor position.
+- **Joplin-native shortcuts** work seamlessly inside table cells.
+
+### Undo/Redo History
+
+The **Main Editor owns the undo history**. The nested editor never records its own history.
+
+- **`addToHistory: false`**: All nested editor transactions use this annotation, preventing local history accumulation.
+- **Intercepted Shortcuts**: `Ctrl+Z`, `Ctrl+Y`, and `Ctrl+Shift+Z` are intercepted in the nested editor keymap and forwarded to the main editor via `undo()` / `redo()` commands.
+- **Smart Scroll Handling**: For simple in-cell edits, scroll position is preserved. For structural changes or cross-cell undo, the lifecycle plugin handles scrolling.
+
 ### Boundary Enforcement
 
 The `transactionPolicy` extension ensures the user can't break the table structure from within the cell.
