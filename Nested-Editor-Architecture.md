@@ -69,13 +69,41 @@ The **Main Editor owns the undo history**. The nested editor never records its o
 - **Intercepted Shortcuts**: `Ctrl+Z`, `Ctrl+Y`, and `Ctrl+Shift+Z` are intercepted in the nested editor keymap and forwarded to the main editor via `undo()` / `redo()` commands.
 - **Smart Scroll Handling**: For simple in-cell edits, scroll position is preserved. For structural changes or cross-cell undo, the lifecycle plugin handles scrolling.
 
+### Full Document Replacement (Sync)
+
+When Joplin synchronizes a note (e.g., from another device or a mobile client), the entire document is replaced with a single transaction. This is detected by `isFullDocumentReplace()` which checks for a single change spanning `[0, doc.length]`.
+
+The system responds to a full document replacement with a **multi-layered cleanup**:
+
+1.  **Active Cell Cleared**: The `mainEditorGuard` detects the full replacement and dispatches `clearActiveCellEffect` to close the nested editor immediately.
+2.  **Decorations Temporarily Cleared**: The `tableDecorationField` returns `Decoration.none` during the replacement to avoid parsing a stale/invalid syntax tree.
+3.  **Rebuild Scheduled**: The `nestedEditorLifecyclePlugin` schedules a full rebuild of all table widgets via `requestAnimationFrame`, dispatching `rebuildAllTableWidgetsEffect` after the DOM settles.
+
+This prevents stale document ranges from corrupting table state when external changes arrive.
+
 ### Boundary Enforcement
+
+Protection against breaking the table structure operates on **both sides** of the editor relationship.
+
+#### Nested Editor Side (`transactionPolicy`)
 
 The `transactionPolicy` extension ensures the user can't break the table structure from within the cell.
 
 - **Range Filter**: Rejects any edits that attempt to touch positions outside `[cellFrom, cellTo]`.
 - **Newline Conversion**: Automatically converts `\n` and `\r` to HTML `<br>` tags to preserve multiline text while keeping the Markdown table structure intact.
 - **Pipe Escaping**: Automatically escapes `|` characters to `\|` to prevent splitting the cell.
+
+#### Main Editor Side (`mainEditorGuard`)
+
+On Android, focus can unexpectedly shift back to the main editor during cell editing, causing Backspace or Delete keypresses to target the main editor's selection—potentially deleting table delimiter pipes and breaking the structure.
+
+The `mainEditorGuard` is a transaction filter on the main editor that:
+
+- **Blocks Out-of-Cell Edits**: Rejects any document changes that touch the active table but fall outside the active cell range.
+- **Allows External Updates**: Changes that don't overlap the active table (e.g., other plugins updating metadata elsewhere) pass through.
+- **Whitelists Sync Transactions**: Changes tagged with `syncAnnotation` (from the nested editor) are allowed.
+- **Whitelists Structural Operations**: Table operations that dispatch `rebuildTableWidgetsEffect` are allowed.
+- **Sanitizes Paste**: Context-menu paste operations that bypass the nested editor are sanitized (newlines → `<br>`, pipes escaped).
 
 ## Styling & Decoration
 
