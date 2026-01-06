@@ -1,0 +1,66 @@
+# Nested Editor Architecture
+
+The "In-Cell Editing" feature is powered by the **Nested Editor Pattern**. This involves spawning a lightweight, transient CodeMirror instance _inside_ the table cell that the user is interacting with.
+
+## Concept
+
+Instead of trying to make the `TableWidget` itself editable (contenteditable), which is fraught with browser inconsistencies, we overlay a real editor.
+
+- **Scope**: The nested editor contains the **full document** content but is configured to "clip" or "narrow" its view to _only_ show the range of the active cell.
+- **Virtualization**: To the user, it looks like they are editing the cell. In reality, they are editing a tiny viewport of a second editor instance synced to the first.
+
+## Lifecycle
+
+The lifecycle is managed by `contentScript/tableWidget/nestedEditorLifecycle.ts`.
+
+1.  **Activation**:
+
+    - User clicks a cell.
+    - `TableWidget` calculates the cell range.
+    - `setActiveCellEffect` is dispatched to the main state.
+    - The lifecycle plugin sees the state change and mounts the `NestedEditor` ViewPlugin.
+
+2.  **Mounting**:
+
+    - `ensureSyntaxTree` is called (with timeout) to prevent FOUC (Flash of Unstyled Content).
+    - The editor is mounted into the target `<td>`.
+    - Focus is immediately transferred.
+
+3.  **Deactivation**:
+    - Occurs on: Click outside table, switching notes, or Source Mode toggle.
+    - `clearActiveCellEffect` is dispatched.
+    - The view plugin destroys the nested editor instance.
+
+## Synchronization Logic
+
+Keeping two editors in sync is the most complex part of the system.
+
+### The Cycle
+
+1.  **User types in Nested Editor**.
+2.  `forwardChangesToMain` listener captures the transaction.
+3.  It creates a corresponding transaction for the Main Editor.
+4.  **Crucial**: This transaction is tagged with a `syncAnnotation`.
+5.  Main Editor applies the transaction.
+6.  `nestedEditorLifecyclePlugin` on the Main Editor sees a transaction.
+7.  It checks for `syncAnnotation`.
+    - **If present**: It ignores it (this change came from the nested editor).
+    - **If absent**: It assumes this is an external change (e.g., authoritative sync, other plugin) and calls `applyMainTransactionsToNestedEditor` to push the change _down_ to the nested editor.
+
+### Boundary Enforcement
+
+The `transactionPolicy` extension ensures the user can't break the table structure from within the cell.
+
+- **Range Filter**: Rejects any edits that attempt to touch positions outside `[cellFrom, cellTo]`.
+- **Newline Conversion**: Automatically converts `\n` and `\r` to HTML `<br>` tags to preserve multiline text while keeping the Markdown table structure intact.
+- **Pipe Escaping**: Automatically escapes `|` characters to `\|` to prevent splitting the cell.
+
+## Styling & Decoration
+
+Since the nested editor is its own full CodeMirror instance, we don't get access to the main editor's extensions. We have to add our own extensions to the nested editor for parity:
+
+- **GFM**: GitHub Flavored Markdown is enabled.
+- **Custom Decorators**:
+  - **Inline Code**: A plugin wraps backticked code in a styled border.
+  - **Mark**: Highlights `==text==` syntax.
+  - **Insert**: Underlines the `++text++` syntax.
