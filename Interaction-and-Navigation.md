@@ -56,7 +56,7 @@ The plugin provides a suite of commands for modifying the table structure. These
 
 ### Floating Toolbar
 
-A contextual toolbar appears near the active cell (positioned by `@floating-ui/dom`). It offers click access to table actions such as Insert/Delete Row/Column, Move Row/Column and Align Left/Center/Right.
+A contextual toolbar appears near the top or bottom of the table widget (positioned by `@floating-ui/dom`). It offers click access to table actions such as Insert/Delete Row/Column, Move Row/Column and Align Left/Center/Right.
 
 ## Mouse Interaction
 
