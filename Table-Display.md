@@ -94,7 +94,7 @@ The widget implements CodeMirror's `coordsAt()` method to return the bounding re
 
 ## Cell Rendering
 
-Content within cells is rendered as HTML using Joplin's `renderMarkup` service.
+Content within cells is rendered as HTML using Joplin's `renderMarkup` command.
 
 - **Async Rendering**: Rendering is asynchronous to avoid blocking the main thread.
 - **Caching**: Rendered HTML is cached with a FIFO eviction policy (500 entries).
