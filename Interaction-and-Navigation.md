@@ -42,7 +42,7 @@ Handling selection is tricky because there are two active "selections" at any gi
 
 ## Structural Commands
 
-The plugin provides a suite of commands for modifying the table structure. These are accessible via keyboardshortcuts or the floating toolbar.
+The plugin provides a suite of commands for modifying the table structure. These are accessible via keyboard shortcuts or the floating toolbar.
 
 ### Shortcuts
 
