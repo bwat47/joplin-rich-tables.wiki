@@ -67,6 +67,9 @@ The **Main Editor owns the undo history**. The nested editor never records its o
 
 - **`addToHistory: false`**: All nested editor transactions use this annotation, preventing local history accumulation.
 - **Intercepted Shortcuts**: `Ctrl+Z`, `Ctrl+Y`, and `Ctrl+Shift+Z` are intercepted in the nested editor keymap and forwarded to the main editor via `undo()` / `redo()` commands.
+- **Cursor Management**: The lifecycle plugin intelligently handles cursor movement during undo/redo:
+  - **Cell Switching**: If an undo operation moves the cursor to a different cell, the current nested editor closes and a new one opens for the target cell.
+  - **Table Exit**: If an undo moves the cursor outside of any table, the nested editor closes and the main editor gains focus.
 - **Smart Scroll Handling**: For simple in-cell edits, scroll position is preserved. For structural changes or cross-cell undo, the lifecycle plugin handles scrolling.
 
 ### Full Document Replacement (Sync)
