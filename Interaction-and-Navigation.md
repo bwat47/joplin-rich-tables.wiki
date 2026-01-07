@@ -61,4 +61,4 @@ A contextual toolbar appears near the active cell (positioned by `@floating-ui/d
 ## Mouse Interaction
 
 - **Links**: Clicking a Markdown link (`[text](url)`) inside a cell executes `joplin.commands.execute('openItem', url)`.
-- **Anchors**: Clicking an anchor link (`#heading`) intercepts the navigation and scrolls the main editor to the target section using `scrollToAnchor`.
+- **Anchors and Footnotes**: Clicking an anchor link (`#heading`) or footnotes intercepts the navigation and scrolls the main editor to the target section using `scrollToAnchor`.
