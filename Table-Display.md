@@ -27,11 +27,28 @@ Rendering large tables can be expensive, so the plugin employs several optimizat
 - **In-Cell Edits**: These **do not** trigger a widget rebuild. Instead, decorations are mapped to preserve the existing nested editor DOM.
 - **Sync Transactions**: Updates coming from the nested editor (syncing content to the main doc) explicitly skip rebuilds.
 
-### 2. DOM Reuse
+### 2. DOM Reuse (Content Hash)
 
-Edits occurring outside the active table trigger a rebuild of all table decorations to keep positions in sync. However, the underlying DOM nodes are reused if the table content hash matches, preventing unnecessary reflows.
+When decorations are rebuilt (e.g., edits outside the active table), CodeMirror may replace widget instances. However, the plugin avoids unnecessary DOM recreation via a **content hash** comparison.
 
-### 3. Height Estimation Pipeline
+Each `TableWidget` is constructed with a `contentHash` (FNV-1a hash of table text + reference definitions). When CodeMirror calls `updateDOM()`:
+
+1.  If the new widget's `contentHash` matches the existing widget's hash, the DOM is **reused as-is** (return `true`).
+2.  If the hashes differ, the widget returns `false` and CodeMirror destroys/recreates the DOM.
+
+This ensures that rebuilding all table decorations (for position sync) doesn't cause visual flicker or reflow for tables whose content hasn't changed.
+
+### 3. Table Parsing Cache
+
+Parsing Markdown tables is expensive for large tables. The plugin maintains an **LRU cache** (50 entries) of parsed `TableData` objects, keyed by content hash.
+
+- **Cache Hit**: Returns cached `TableData`, skipping re-parsing.
+- **Cache Miss**: Parses the table, caches the result.
+- **Eviction**: Least-recently-used entries are evicted when the cache exceeds 50 entries.
+
+This is distinct from the height cache—it caches the parsed structure, not the rendered dimensions.
+
+### 4. Height Estimation Pipeline
 
 To prevent scroll jumping (layout shift), the widget uses a multi-layered approach to provide accurate heights to CodeMirror.
 
