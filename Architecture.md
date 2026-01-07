@@ -28,7 +28,7 @@ The following table outlines the key files and their responsibilities within the
 
 ### 1. Detection Phase
 
-The main editor uses a `ViewPlugin` to scan the document syntax tree. When a table block is detected (via Lezer), it's replaced by a `TableWidget`.
+The main editor uses a StateField to scan the document syntax tree. When a table block is detected (via Lezer), it's replaced by a `TableWidget`.
 
 ### 2. Interaction Phase
 
