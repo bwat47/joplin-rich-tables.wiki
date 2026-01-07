@@ -102,4 +102,4 @@ Content within cells is rendered as HTML using Joplin's `renderMarkup` command.
 
 ## Structural Changes
 
-For details on how structural commands (insert/delete row, insert/delete column, move, alignment) work, including the full command flow and Markdown serialization, see **[[Structural-Commands]]**.
+For details on how structural commands (insert/delete row, insert/delete column, move, alignment) work, including the full command flow and Markdown serialization, see **[[Structural-Commands-and-Serialization]]**.
