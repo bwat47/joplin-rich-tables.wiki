@@ -74,7 +74,7 @@ Pure functions that transform `TableData` structures:
 `serializeTable()` produces minimal, consistent Markdown:
 
 - **Padding**: One space after `|` and before `|` (e.g., `| cell |`).
-- **No Pretty-Printing**: The serializer does not attempt pretty-printing or column width alignment—it produces compact, syntactically correct Markdown.
+- **No Pretty-Printing**: The serializer does not attempt pretty-printing or column width alignment.
 - **Alignment Syntax**: `:---` (left), `---:` (right), `:---:` (center), `---` (default).
 - **Normalization**: Ragged tables are padded to consistent column counts before serialization.
 
