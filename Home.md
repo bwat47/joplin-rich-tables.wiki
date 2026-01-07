@@ -12,7 +12,7 @@ The plugin aims to bridge the gap between raw Markdown table editing and the eas
 - **WYSIWYG-like Editing**: Tables are rendered as interactive widgets.
 - **In-Cell Editing**: Click a cell to edit its content in an isolated, nested editor.
 - **Structural Controls**: Add/Delete rows and columns via keyboard shortcuts, context menus, or a floating toolbar.
-- **Performance**: Optimized for large documents using virtualized rendering strategies and efficient DOM updates.
+- **Performance**: Optimized for large documents using selective rebuilding, DOM reuse, and height caching.
 - **Source Mode**: Toggle between the interactive table view and raw Markdown for fine-grained control.
 
 ## Documentation Navigation
