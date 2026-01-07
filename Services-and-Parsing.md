@@ -8,7 +8,7 @@ The `MarkdownRenderService` (`contentScript/services/markdownRenderer.ts`) is re
 
 ### Architecture
 
-- **Integration**: The service uses `postMessage` to send markdown content to the main plugin process, which then executes Joplin's `renderMarkup` command. This ensures full parity with Joplin's native rendering (plugins, themes, etc.).
+- **Integration**: The service uses `postMessage` to send markdown content to the main plugin process, which then executes Joplin's `renderMarkup` command.
 - **Async Processing**: Rendering happens asynchronously to prevent UI freezing during bulk updates.
 - **Caching**: To avoid re-rendering unchanged cells, a **FIFO Cache** (First-In-First-Out) with a capacity of 500 entries stores the HTML output for given Markdown strings.
 - **Sanitization**: All output is passed through `DOMPurify`.
