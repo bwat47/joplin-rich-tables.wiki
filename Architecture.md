@@ -14,15 +14,15 @@ The system can be visualized as a hierarchy of editors:
 
 The following table outlines the key files and their responsibilities within the codebase.
 
-| Component     | File Path                                             | Purpose                                                                            |
-| :------------ | :---------------------------------------------------- | :--------------------------------------------------------------------------------- |
-| **Wiring**    | `contentScript/tableWidget/tableWidgetExtension.ts`   | Main entry point; connects plugins, styles, and commands.                          |
-| **Rendering** | `contentScript/tableWidget/TableWidget.ts`            | Handles the HTML rendering of the table and maps click events to cell coordinates. |
-| **Lifecycle** | `contentScript/tableWidget/nestedEditorLifecycle.ts`  | Manages the open/close state of nested editors and synchronization triggers.       |
-| **Styles**    | `contentScript/tableWidget/tableStyles.ts`            | CSS-in-JS styles for the widget to ensure theme consistency.                       |
-| **Editor**    | `contentScript/nestedEditor/nestedCellEditor.ts`      | The ViewPlugin that actualizes the nested editor lifecycle.                        |
-| **Parsing**   | `contentScript/tableModel/markdownTableRowScanner.ts` | Shared logic for detecting pipe delimiters and handling escaped characters.        |
-| **Toolbar**   | `contentScript/toolbar/tableToolbarPlugin.ts`         | Floating UI toolbar for quick actions (bold, italic, alignment).                   |
+| Component     | File Path                                             | Purpose                                                                                 |
+| :------------ | :---------------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| **Wiring**    | `contentScript/tableWidget/tableWidgetExtension.ts`   | Main entry point; connects plugins, styles, and commands.                               |
+| **Rendering** | `contentScript/tableWidget/TableWidget.ts`            | Handles the HTML rendering of the table and maps click events to cell coordinates.      |
+| **Lifecycle** | `contentScript/tableWidget/nestedEditorLifecycle.ts`  | Manages the open/close state of nested editors and synchronization triggers.            |
+| **Styles**    | `contentScript/tableWidget/tableStyles.ts`            | CSS-in-JS styles for the widget to ensure theme consistency.                            |
+| **Editor**    | `contentScript/nestedEditor/nestedCellEditor.ts`      | The ViewPlugin that actualizes the nested editor lifecycle.                             |
+| **Parsing**   | `contentScript/tableModel/markdownTableRowScanner.ts` | Shared logic for detecting pipe delimiters and handling escaped characters.             |
+| **Toolbar**   | `contentScript/toolbar/tableToolbarPlugin.ts`         | Floating UI toolbar for quick actions (add/remove rows, add/remove columns, alignment). |
 
 ## Data Flow
 
