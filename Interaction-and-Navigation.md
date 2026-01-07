@@ -18,6 +18,19 @@ Since the "cells" are actually separate editor instances (or just HTML `<td>` el
 
 When navigating via keyboard, the plugin ensures the target cell is visible. If the cell is outside the viewport, `scrollIntoView` is called automatically.
 
+### Navigation Lock
+
+Rapid keyboard navigation (holding Tab/Enter/Arrows) can cause race conditions: a new navigation request may fire before the previous cell has finished mounting its nested editor and receiving focus.
+
+The **`navigationLock`** module prevents this:
+
+1.  **Acquire Lock**: Before navigating, `acquireNavigationLock()` is called. If already locked, the navigation is rejected.
+2.  **Complete Navigation**: The lock is held while state is dispatched, the nested editor mounts, and focus transfers.
+3.  **Release Lock**: `releaseNavigationLock()` is called (via `onFocused` callback) after focus completes.
+4.  **Safety Timeout**: If the lock isn't released within 1 second (e.g., view disconnects, error thrown), it auto-releases to prevent deadlock.
+
+The lock also supports a **pending callback** mechanism for cases like row creation, where the navigation initiator can't directly pass the `onFocused` callback.
+
 ## Selection Logic
 
 Handling selection is tricky because there are two active "selections" at any given time: the hidden main editor selection and the visible nested editor selection.
